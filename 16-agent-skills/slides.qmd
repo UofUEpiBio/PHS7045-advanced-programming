@@ -186,7 +186,6 @@ Pick a workflow you have done at least a few times this semester. Some ideas:
 
 | Skill | What it does | Where it goes |
 |---|---|---|
-| `verify-analysis` | Runs the five checks from [Bonus Track 1](../08-AI-bonus-track/slides.qmd) (runs cleanly, right shape, plausible values, known answer, right question) on an analysis script, one line per check. | Your class repository |
 | `roxygen-docs` | Writes or reviews `roxygen2` documentation for the functions in `R/`, following your conventions: which tags are required, examples that run, what `@return` must say. | Your copy of `egpkg` |
 | `slurm-job` | Writes a Slurm script for CHPC from a short description of the job, starting from the header you used in Lab 11. | Your class repository |
 | Your own | Anything you have explained to an agent more than twice. | Wherever you would use it |
@@ -230,12 +229,6 @@ Before you move on, check:
 ## Hints for the `slurm-job` skill
 
 Copy the header of `01-sapply.slurm` from [Lab 11](../11-simpi/slides.qmd) into the skill as a template, and say which lines the agent may change (job name, time, memory, cores) and which it must not (account and partition). Add a rule that it must not run `sbatch`; you submit the job yourself.
-:::
-
-::: {.callout-tip collapse="true"}
-## Hints for the `verify-analysis` skill
-
-Check 4 (known answer) needs a small dataset where you know the answer. Tell the agent to build one, show it to you, and say what the answer should be *before* running the code on it. Check 5 (right question) is not one the agent can settle; ask it to list the assumptions of the model and leave the judgment to you.
 :::
 
 ## Activity 3 (10 minutes): test the trigger
