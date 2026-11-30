@@ -114,7 +114,7 @@ The current course schedule is subject to change. Students will be notified of a
 | Nov. 10 and 12 | University of Utah CHPC coding agents; Slurm |
 | Nov. 17 and 19 | Additional Slurm practice; R packages I |
 | Nov. 24 and 26 | R packages I (cont'd); Thanksgiving recess on Nov. 26 |
-| Dec. 1 and 3 | R packages I lab and automatic reports with GitHub Actions; Dec. 3 topic TBD |
+| Dec. 1 and 3 | R packages I lab and automatic reports with GitHub Actions; agent skills (Dec. 3) |
 | Dec. 8 and 10 | Final project preparation hackathon |
 | Dec. 11 | Final; final project due Dec. 18 |
 
