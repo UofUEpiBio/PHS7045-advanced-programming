@@ -30,6 +30,8 @@ This lecture and lab are interleaved: each idea is followed by an activity. Work
 | 79--84 | **Activity 5:** read before you install |
 | 84--90 | When not to write a skill; takeaways |
 
+If you finish early, try the [bonus](#bonus-a-skill-with-a-script-and-references): a harder skill, `r-speedup`, that uses scripts and reference files.
+
 ### Before we start
 
 1. Open your copy of `egpkg` from Tuesday's [R packages lab](../13-rpkgs-i/lab.qmd) in VS Code. If you did not get that far, fork and clone [UofUEpiBio/egpkg](https://github.com/UofUEpiBio/egpkg){target="_blank"} as described in Question 1 of that lab. You will need the agents you set up in Lab 00 (Codex, Claude, or Antigravity).
@@ -343,5 +345,116 @@ To finish `agent-skills.qmd`, write two or three sentences: which workflow from 
 - Read a skill before you install it.
 
 Commit your skill. You are welcome to use it during the final project hackathon next week. Finish `agent-skills.qmd` at home if you did not get through everything; it is due Sunday as usual.
+
+# Bonus: a skill with a script and references
+
+This part is optional. The demo skill was a single `SKILL.md` file. Real skills often do more, and this one uses three things `r-pkg-check` did not:
+
+- **The third stage of progressive disclosure.** The skill comes with reference files, and the agent reads only the one that fits the problem.
+- **A script for the step that must not be skipped.** Recall "if a step *must* happen, put it in code." Here a script, not the agent, decides whether the faster version gives the same answer.
+- **A choice.** The agent has to pick one strategy based on what profiling shows, instead of following a fixed list of steps.
+
+There is no finished version below, only requirements and a skeleton. You write the skill, the script, and the reference files yourself, from your notes on [debugging and profiling](../04-debugging-and-profiling/slides.qmd), [C++ in R](../06-rcpp/slides.qmd), and [parallel computing](../07-parallel-computing/slides.qmd).
+
+## The skill: `r-speedup`
+
+`r-speedup` takes a slow R function, finds out where the time goes, writes a faster version, and reports the speedup only after a script has confirmed that both versions return the same result.
+
+```{.default}
+r-speedup/
+├── SKILL.md
+├── scripts/
+│   └── compare.R        # the gate: same result first, then timing
+└── references/
+    ├── vectorize.md     # read only if the time goes into an R loop
+    ├── rcpp.md          # read only if the loop cannot be vectorized
+    └── parallel.md      # read only if the work splits into independent pieces
+```
+
+## Requirements
+
+**`SKILL.md`** must:
+
+- Have a description that triggers on the ways people actually complain about slow code ("this takes forever," "can you make this faster," "profile this") and says what the skill is not for.
+- Get the function and a realistic input. If the user gives no input, the agent builds a small one and shows it before going on.
+- Profile with `profvis` and report where the time goes before changing anything.
+- Pick **one** strategy, say why, and read only the matching file in `references/`.
+- Write the faster version as a new function, for example `f_fast()`, next to the original. The original is never edited.
+- Run `scripts/compare.R` and report only what it printed.
+
+**`scripts/compare.R`** must:
+
+| | |
+|---|---|
+| **Input** | The original function, the fast function, and the input to call them with. You decide how they are passed (file paths, an `.rds` file, or arguments to `Rscript`). |
+| **Check first** | Call both functions on the same input and compare the results. If they differ, print the difference and stop. No timing is reported in that case. |
+| **Then time** | Only if the results match: time both with `microbenchmark` and print the median times and the speedup. |
+| **Exit status** | End with a non-zero exit status when the results differ, so the agent cannot read a failure as a success. |
+| **Randomness** | If the function uses random numbers, both versions must be called with the same seed. |
+
+**Each file in `references/`** must answer, in your own words:
+
+- When does this strategy help, and when does it not?
+- What goes wrong most often? (For example: integer overflow and 0-based indexing in C++; overhead and random number streams across workers in parallel code.)
+- How do you check the result, beyond `compare.R`?
+
+**The report** must contain the profiling result in one or two sentences, the strategy and why, a table of median times and speedup, and the line `Results identical: yes` or `no`, copied from the script's output.
+
+## Skeleton
+
+```{.markdown}
+---
+name: r-speedup
+description: TODO. What it does, when to use it (in the words people type), and what it is not for.
+---
+
+# Speed up an R function
+
+TODO: one or two sentences on what this skill is for.
+
+## Steps
+
+1. TODO: get the function and an input.
+2. TODO: profile. What to report?
+3. TODO: choose one strategy. Which reference file goes with which situation?
+4. TODO: write the fast version. Where, and under what name?
+5. TODO: run scripts/compare.R. How exactly?
+
+## Report
+
+TODO
+
+## Rules
+
+- TODO: what the agent must never do.
+- TODO: what happens when compare.R fails.
+```
+
+::: {.callout-tip collapse="true"}
+## Hints for `compare.R`
+
+- `all.equal()` returns `TRUE` or a character vector that describes the differences. It is never `FALSE`, so `if (!all.equal(a, b))` does not do what you expect. Look up `isTRUE()`.
+- `all.equal()` allows small numerical differences by default. Decide whether that is what you want, and say so in the skill.
+- An error in a script run with `Rscript` already ends with a non-zero exit status. Look up `?quit` if you want to set it yourself.
+:::
+
+## Testing it
+
+1. **A function to try it on.** This one is slow on purpose:
+
+    ```{.r}
+    moving_avg <- function(x, k) {
+      out <- c()
+      for (i in seq_len(length(x) - k + 1)) {
+        out <- c(out, mean(x[i:(i + k - 1)]))
+      }
+      out
+    }
+    ```
+
+2. **The trigger.** Three prompts that should use the skill and two that should not, each in a new session, as in Activity 3. "What does this function do?" should not trigger it.
+3. **The gate.** Write a `moving_avg_fast()` by hand that is fast but wrong; for example, drop the last element. Run the skill on it. If the agent reports a speedup anyway, your script or your rules are not doing their job.
+4. **The references.** Which reference file did the agent read? Only one? Was it the right one for what the profile showed?
+5. **Your own code.** Try the skill on a slow function from your midterm project or a homework. Read the fast version line by line before you keep it.
 
 # References
