@@ -16,19 +16,12 @@ How is that different from what you already use? A prompt is a one-off request t
 
 This lecture and lab are interleaved: each idea is followed by an activity. Work on your own except in Activity 4. As in all our labs, keep a record of **every prompt you send and a short note on what came back** in a Quarto document, `agent-skills.qmd`, in your class repository; submit it and its rendered HTML through GitHub by Sunday, with links to the commits that add your skills.
 
-| Time | What we do |
-|---|---|
-| 0--8 | `AGENTS.md` versus skills |
-| 8--15 | What is inside a skill |
-| 15--22 | Demo: a skill that checks an R package |
-| 22--32 | **Activity 1:** install and trigger the demo skill |
-| 32--36 | Writing the description |
-| 36--56 | **Activity 2:** write your own skill, by hand |
-| 56--66 | **Activity 3:** test the trigger |
-| 66--74 | **Activity 4:** swap and review |
-| 74--79 | Skills are code you run |
-| 79--84 | **Activity 5:** read before you install |
-| 84--90 | When not to write a skill; takeaways |
+Today has four parts:
+
+1. **Why skills:** what `AGENTS.md` cannot do well.
+2. **Inside a skill:** the format, a demo, and installing it (Activity 1).
+3. **Writing your own:** the description, then writing, testing, and reviewing a skill (Activities 2--4).
+4. **Closing:** reading skills safely (Activity 5) and when not to write one.
 
 If you finish early, try the [bonus](#bonus-a-skill-with-a-script-and-references): a harder skill, `r-speedup`, that uses scripts and reference files.
 
