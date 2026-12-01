@@ -122,6 +122,20 @@ Each part of the file has a job:
 - **The report** fixes the format of the answer. The first line, `Errors: N | Warnings: N | Notes: N`, also makes it easy to tell that the skill was used.
 - **The rules** are guardrails. Two of them come straight from this course: the agent reports and you decide (your `AGENTS.md`), and it only reports numbers it read in the output (Bonus Track 1).
 
+### Isn't that what GitHub Actions does?
+
+`egpkg` already runs `R CMD check` in a GitHub Action: the workflow in `.github/workflows/` that you looked at on Tuesday. Both automate a workflow, but in different ways:
+
+| | GitHub Action | Skill |
+|---|---|---|
+| **What it is** | A YAML file of commands | Markdown instructions for an agent |
+| **Who runs it** | GitHub's servers | Your agent, on your computer |
+| **When it runs** | On an event: a push, a pull request, a schedule | When your request matches the description |
+| **Same every time?** | Yes, exactly the same commands | No; the agent interprets the steps |
+| **What you get** | Pass or fail, and a log | An explanation and suggested fixes |
+
+Use both. The Action is the gate that keeps a broken package out of `main`; the skill helps you understand and fix the problems before you push.
+
 ## Activity 1 (10 minutes): install and trigger the demo skill
 
 1. At the root of your copy of `egpkg`, create the skills folder for your tool: `.agents/skills/` for Codex or Antigravity, `.claude/skills/` for Claude Code. If you use more than one tool, create both.
