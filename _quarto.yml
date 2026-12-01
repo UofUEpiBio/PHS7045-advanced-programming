@@ -6,7 +6,7 @@ project:
     - 11-simpi/scripts/**
     - 11-simpi/lab11.zip
     - exams/02-final.html
-    - 16-agent-skills/r-pkg-check/SKILL.md
+    - 16-agent-skills/r-pkg-tests/SKILL.md
 
 book:
   title: "PHS 7045: Advanced Programming — Fall 2026"

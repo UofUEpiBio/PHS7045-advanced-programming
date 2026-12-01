@@ -27,7 +27,7 @@ If you finish early, try the [bonus](#bonus-a-skill-with-a-script-and-references
 
 ### Before we start
 
-1. Open your copy of `egpkg` from Tuesday's [R packages lab](../13-rpkgs-i/lab.qmd) in VS Code. If you did not get that far, fork and clone [UofUEpiBio/egpkg](https://github.com/UofUEpiBio/egpkg){target="_blank"} as described in Question 1 of that lab. You will need the agents you set up in Lab 00 (Codex, Claude, or Antigravity).
+1. Open your copy of `egpkg` from Tuesday's [R packages lab](../13-rpkgs-i/lab.qmd) in VS Code. You need at least Question 2 of that lab done: the `myplot()` function and a `tests/testthat/` folder. If you did not get that far, do Questions 1 and 2 first. You will need the agents you set up in Lab 00 (Codex, Claude, or Antigravity).
 2. Create `agent-skills.qmd` in your class repository, not in the package.
 
 # `AGENTS.md` is not enough
@@ -36,7 +36,7 @@ If you finish early, try the [bonus](#bonus-a-skill-with-a-script-and-references
 
 Your agent reads `AGENTS.md` at the start of every session in that folder. That is the right place for rules that are always true: "don't give me full solutions," "document functions with `roxygen2`," "use `data.table`."
 
-Now imagine adding every workflow you have learned this semester to that file: how to check a package, how to write a Slurm script for CHPC, the five checks from Bonus Track 1. The file grows to several pages, and the agent reads all of it in every session, even when you only asked it to rename a variable. Recall from week 1 that the context window is finite. Instructions that are irrelevant to the task still take up space, and long instruction files tend to be followed less reliably.
+Now imagine adding every workflow you have learned this semester to that file: how to write tests for a package, how to write a Slurm script for CHPC, the five checks from Bonus Track 1. The file grows to several pages, and the agent reads all of it in every session, even when you only asked it to rename a variable. Recall from week 1 that the context window is finite. Instructions that are irrelevant to the task still take up space, and long instruction files tend to be followed less reliably.
 
 What we want instead is a short menu that is always in context, and the full recipe only when it is needed.
 
@@ -79,7 +79,7 @@ These folder names have changed between versions of the tools. If your agent doe
 
 ```{.default}
 .agents/skills/
-└── r-pkg-check/
+└── r-pkg-tests/
     ├── SKILL.md        # required
     ├── scripts/        # optional: code the agent can run
     └── references/     # optional: longer documents, read only when needed
@@ -89,7 +89,7 @@ Today we only need `SKILL.md`. It has two parts: a YAML header (called *frontmat
 
 ```{.markdown}
 ---
-name: r-pkg-check
+name: r-pkg-tests
 description: What the skill does. Use when ...
 ---
 
@@ -103,28 +103,28 @@ The header has two required fields:
 
 The body has no required structure. Write it as you would write instructions for a careful colleague who is new to your project: what to do, in what order, what to give back, and what not to touch.
 
-## Demo: a skill that checks an R package
+## Demo: a skill that writes tests
 
-On Tuesday you ran the package check cycle by hand. Here is a skill that runs the same cycle and reports back. You can [download it](r-pkg-check/SKILL.md) or copy it from the box below.
+On Tuesday you wrote your first `testthat` tests by hand: one that checks that `myplot()` stops on non-numeric input and, if you got to Question 3, one that compares `ps_match()` with an R version. Deciding *what* to test is the hard part, and it is a task you will repeat for every function you write. Here is a skill for it. You can [download it](r-pkg-tests/SKILL.md) or copy it from the box below.
 
 ```{r}
 #| label: show-skill
 #| echo: false
 #| comment: ""
 #| class-output: markdown
-cat(readLines("r-pkg-check/SKILL.md"), sep = "\n")
+cat(readLines("r-pkg-tests/SKILL.md"), sep = "\n")
 ```
 
 Each part of the file has a job:
 
-- **The description** says what the skill does, lists the situations where it applies in words a user would type ("ready to share," "R CMD check," "failing"), and sets a limit ("Only for folders that contain a DESCRIPTION file").
-- **The steps** give exact commands, their order, and when to stop. Nothing is left for the agent to guess.
-- **The report** fixes the format of the answer. The first line, `Errors: N | Warnings: N | Notes: N`, also makes it easy to tell that the skill was used.
-- **The rules** are guardrails. Two of them come straight from this course: the agent reports and you decide (your `AGENTS.md`), and it only reports numbers it read in the output (Bonus Track 1).
+- **The description** says what the skill does, lists the situations where it applies in words a user would type ("add tests," "what the tests are missing," "edge cases"), and sets limits ("only for R packages that already use testthat," "not for fixing the function").
+- **The steps** set the order and include a checkpoint: the agent proposes the test cases and waits for you before it writes any code. That is where your judgment comes in.
+- **The report** fixes the format of the answer, and asks the agent to say what it left out and why.
+- **The rules** are guardrails. Two of them come straight from this course: the agent does not touch your code (your `AGENTS.md`), and the expected values come from a known answer, not from the function's own output (Bonus Track 1). A test that copies the output passes today and will keep passing even if the function was wrong from the start.
 
 ### Isn't that what GitHub Actions does?
 
-`egpkg` already runs `R CMD check` in a GitHub Action: the workflow in `.github/workflows/` that you looked at on Tuesday. Both automate a workflow, but in different ways:
+`egpkg` already has a GitHub Action: the workflow in `.github/workflows/` that you looked at on Tuesday. On every push it runs `R CMD check`, which runs your tests. Both automate part of the work, but they do different jobs:
 
 | | GitHub Action | Skill |
 |---|---|---|
@@ -132,41 +132,43 @@ Each part of the file has a job:
 | **Who runs it** | GitHub's servers | Your agent, on your computer |
 | **When it runs** | On an event: a push, a pull request, a schedule | When your request matches the description |
 | **Same every time?** | Yes, exactly the same commands | No; the agent interprets the steps |
-| **What you get** | Pass or fail, and a log | An explanation and suggested fixes |
+| **Can it decide what to test?** | No; it runs the tests you have | Yes; that is what this skill is for |
 
-Use both. The Action is the gate that keeps a broken package out of `main`; the skill helps you understand and fix the problems before you push.
+They work together: **the skill helps you write the tests, and the Action runs them on every push from then on.** This is the general pattern. Use a skill for the part of a workflow that needs judgment, and put the part that must happen the same way every time in code.
 
 ## Activity 1 (10 minutes): install and trigger the demo skill
 
 1. At the root of your copy of `egpkg`, create the skills folder for your tool: `.agents/skills/` for Codex or Antigravity, `.claude/skills/` for Claude Code. If you use more than one tool, create both.
-2. In the skills folder, create a folder `r-pkg-check/` and inside it a file `SKILL.md` with the demo skill above. The file name must be exactly `SKILL.md`, in capitals.
+2. In the skills folder, create a folder `r-pkg-tests/` and inside it a file `SKILL.md` with the demo skill above. The file name must be exactly `SKILL.md`, in capitals.
 3. Start a new agent session and ask:
 
     ```{.default}
     Which skills can you use in this project?
     ```
 
-    If `r-pkg-check` is not in the answer, check the folder name, the file name, and that the file starts with a `---` line. Many tools look for skills only when a session starts, so start a new session (or reload the VS Code window) after each fix.
+    If `r-pkg-tests` is not in the answer, check the folder name, the file name, and that the file starts with a `---` line. Many tools look for skills only when a session starts, so start a new session (or reload the VS Code window) after each fix.
 
 4. In a new session, and **without naming the skill**, ask:
 
     ```{.default}
-    Is my package ready to share?
+    What are the tests for myplot() missing?
     ```
 
-    Did the agent use the skill? How can you tell? (Look for the agent saying it is using the skill or reading `SKILL.md`, and for a report that starts with `Errors: N | Warnings: N | Notes: N`.)
+    Did the agent use the skill? How can you tell? (Look for the agent saying it is using the skill or reading `SKILL.md`, and for a list of planned test cases with expected results, followed by a pause for your confirmation.)
 
-5. Verify the report. Run `devtools::check()` yourself. Do the counts and messages match what the agent reported? Run `git status`: did the agent change any files besides `man/` and `NAMESPACE`?
+5. Review the plan before you let it write code. Work out at least one expected value by hand: do you agree? Is there a case you would add, or one you would drop? Tell the agent, then let it continue.
 
-6. You may see a NOTE about hidden files and directories. That is your new skills folder: `R CMD check` warns about unexpected files at the top of a package. Tell R to leave it out of the built package, then run the skill again:
+6. Verify what it did. Run `devtools::test()` yourself. Run `git status`: did the agent change anything in `R/` or `src/`? Read the new tests: does any expected value look like it was copied from the function's output?
+
+7. Before you commit, keep the skills folder out of the built package. Otherwise `R CMD check`, and with it the Action, reports a NOTE about hidden files and directories:
 
     ```{.r}
     usethis::use_build_ignore(c(".agents", ".claude"))
     ```
 
-    The skill just found a problem that the skill itself caused.
+    Commit the tests you keep, push, and look at the **Actions** tab on GitHub: the Action now runs your new tests on every push.
 
-Write down in `agent-skills.qmd`: the prompts you sent, whether the skill was used, and whether its report matched your own `devtools::check()`.
+Write down in `agent-skills.qmd`: the prompts you sent, whether the skill was used, which test cases you added or dropped, and, if a test failed, whether the test or the function was wrong.
 
 ## Writing the description
 
@@ -174,9 +176,9 @@ A skill that never gets used is usually a description problem, not an instructio
 
 | Weak description | What is wrong | Better |
 |---|---|---|
-| `Helps with R packages.` | No "when." It matches almost any request about R, and none of them clearly. | `Runs the R package check cycle ... Use when the user asks whether an R package is ready to share ...` |
-| `Runs devtools::check().` | Uses the function name, not the words people type. Nobody asks "please run `devtools::check()`"; they ask "why is my check failing?" | List the situations and phrases: "ready to share," "R CMD check," "GitHub Actions check is failing." |
-| `Use for packages and code quality and testing and documentation.` | Too broad. It will compete with every other skill you write. | One task per skill. Split it into `r-pkg-check` and `roxygen-docs`. |
+| `Helps with R packages.` | No "when." It matches almost any request about R, and none of them clearly. | `Writes testthat tests for a function in an R package ... Use when the user asks to add, write, or improve tests ...` |
+| `Uses testthat.` | Names the tool, not the words people type. Nobody asks "please use `testthat`"; they ask "does this handle edge cases?" | List the situations and phrases: "add tests," "what are the tests missing," "edge cases." |
+| `Use for packages and code quality and testing and documentation.` | Too broad. It will compete with every other skill you write. | One task per skill. Split it into `r-pkg-tests` and `roxygen-docs`. |
 
 A few habits that help:
 
@@ -185,7 +187,7 @@ A few habits that help:
 - Use the words you would actually type, including the casual ones.
 - Add a limit: "Only for...", "Not for...".
 
-Most tools also let you call a skill by name, for example by typing `/r-pkg-check` in Claude Code. That is useful, but test the automatic trigger anyway. It is how the skill gets used on the day you forget it exists.
+Most tools also let you call a skill by name, for example by typing `/r-pkg-tests` in Claude Code. That is useful, but test the automatic trigger anyway. It is how the skill gets used on the day you forget it exists.
 
 ## Activity 2 (20 minutes): write your own skill, by hand
 
@@ -348,7 +350,7 @@ Commit your skill. You are welcome to use it during the final project hackathon 
 
 # Bonus: a skill with a script and references
 
-This part is optional. The demo skill was a single `SKILL.md` file. Real skills often do more, and this one uses three things `r-pkg-check` did not:
+This part is optional. The demo skill was a single `SKILL.md` file. Real skills often do more, and this one uses three things `r-pkg-tests` did not:
 
 - **The third stage of progressive disclosure.** The skill comes with reference files, and the agent reads only the one that fits the problem.
 - **A script for the step that must not be skipped.** Recall "if a step *must* happen, put it in code." Here a script, not the agent, decides whether the faster version gives the same answer.
