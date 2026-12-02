@@ -1,0 +1,207 @@
+---
+title: "Homework 05 - An R package with Rcpp"
+subtitle: "PHS 7045: Advanced Programming — Fall 2026"
+format:
+  html:
+    embed-resources: false
+    toc: true
+---
+
+# Due date
+
+Sunday, December 13, 2026.
+
+# Submission
+
+Your work lives in **your fork of the template package** on GitHub, and you submit
+it **in the commit message** of your final commit.
+
+1. Commit whenever you finish something that works, not once at the end. We
+   will look at your history.
+
+2. By the due date, `devtools::check()` must finish with no errors or warnings,
+   and the `ubuntu-latest (release)` job of the GitHub Actions check on your
+   last commit must pass. The other jobs (macOS, Windows, R-devel, and the
+   previous R release) are for your information only.
+
+3. When you are done, make a final commit whose message **tags both
+   instructors** and **includes the URL of the homework's issue** in the course
+   repository:
+
+   ``` sh
+   git commit -a -m "Homework 05 done @gvegayon and @tm-pham https://github.com/UofUEpiBio/PHS7045-advanced-programming/issues/94"
+   ```
+
+   Push after that commit, or the link will not appear in the issue.
+
+## What we grade
+
+- `myplot()` and `ps_match()` are documented with roxygen, include an example,
+  and are exported.
+- `graphics` is declared as a dependency.
+- The tests from Parts 2–4 exist and pass.
+- Every file in the package has 100% test coverage.
+- `devtools::check()` and the `ubuntu-latest (release)` GitHub Actions job pass
+  with no errors or warnings.
+- The package's `README` has the coverage section (Part 4) and the AI
+  disclosure (Part 5).
+- Your commit history shows the work in steps.
+
+## AI use
+
+Do Parts 2–4 without AI coding assistants. Writing the roxygen comments,
+dependencies, and tests yourself is the point of this homework. If you used AI
+for anything else, such as fixing your compiler setup, say so in Part 5.
+
+# Learning goals
+
+- Build an R package.
+- Use Rcpp in the package.
+- Test a package and measure how much of its code the tests cover.
+- Practice your GitHub skills.
+
+# Background
+
+You will extend a [template package](https://github.com/UofUEpiBio/egpkg) that
+has the following setup:
+
+- It has a single Rcpp function.
+
+- It uses `roxygen2`.
+
+- It uses GitHub Actions for continuous integration.
+
+The package has no tests and no coverage checking. The functions you need are
+in the [R packages I lecture](slides.qmd).
+
+## Before you start
+
+Since the package uses C++ code, you need a compiler. Run the following in R:
+
+```r
+pkgbuild::check_build_tools(debug = TRUE)
+```
+
+If it reports a problem, install the build tools for your system: the Xcode Command Line Tools on macOS (run `xcode-select --install` in the Terminal), or [Rtools](https://cran.r-project.org/bin/windows/Rtools/) on Windows.
+
+# Part 1: Make sure you can compile the package
+
+This part is setup and is not graded, but the rest of the homework depends on
+it. Fork the repository [UofUEpiBio/egpkg](https://github.com/UofUEpiBio/egpkg)
+and clone it to your computer. Then:
+
+1. Inspect its contents and the file in `.github/workflows`.
+
+2. GitHub does not run workflows on forks until you allow it. Go to the **Actions** tab of your fork and click the button to enable workflows. Otherwise, nothing will happen when you push.
+
+3. Install the package from your IDE (e.g., RStudio).
+
+4. Run R CMD check from your IDE (e.g., RStudio).
+
+5. Run R CMD check from the command line (if available).
+
+If you download the package instead of forking it, create a GitHub repository
+in your account and push your changes there.
+
+# Part 2: Adding a plot function
+
+Here is a function and an example of how to use it:
+
+```r
+# Here is the function
+myplot <- function(x, y) {
+
+  if (!is.numeric(x) | !is.numeric(y)) {
+    stop("x and y must be numeric")
+  }
+
+  plot(x, y, col = "blue", pch = 19, cex = 2)
+
+  invisible(
+   list(
+     x = x,
+     y = y
+   )
+  )
+
+}
+
+# Here is an example
+set.seed(312)
+x <- rnorm(100)
+y <- rnorm(100)
+myplot(x, y)
+```
+
+Add the function to the package. You will need to:
+
+1. Add **only the function** to the `R` folder (not the example code).
+2. Document it using roxygen2.
+3. Add the example to the documentation (using the `@examples` tag).
+4. Declare the `graphics` package as a dependency (because of the `plot` function).
+5. Add a test that checks that the error message is thrown when the input is not numeric.
+
+Run `devtools::check()` to make sure everything works, then commit and push.
+
+# Part 3: Adding a C++ function
+
+Add the `ps_match` function [we wrote on Week 5](https://github.com/UofUEpiBio/PHS7045-advanced-programming/issues/8#issuecomment-1424974938).
+The linked comment has three versions (`ps_match1`, `ps_match2`, and `ps_match3`). Use `ps_match1` and rename it to `ps_match`.
+Leave out the `/*** R ... */` block at the end of that code: it only works with `Rcpp::sourceCpp()`.
+
+1. Add the function in a separate C++ file in the `src` folder and document it
+   using roxygen. Use the template's own C++ function as a model. Make sure it
+   compiles and the function is visible. Then commit and push.
+
+2. Write an example with artificial data, passing a random vector with ten
+   elements distributed U[0, 1]. Add the example to the documentation using
+   the `@examples` tag. Then commit and push.
+
+3. Write a test using the `testthat` R package. The C++ function should match the results of the equivalent R function:
+
+   ```r
+   set.seed(1231)
+   x <- cbind(runif(20))
+
+   ps_matchR <- function(x) {
+
+     match_expected <- dist(x) |> as.matrix()
+     diag(match_expected) <- .Machine$integer.max
+     indices <- apply(match_expected, 1, which.min)
+
+     list(
+       match_id = as.integer(unname(indices)),
+       match_x  = x[indices]
+     )
+
+   }
+   ```
+
+   Then commit and push.
+
+# Part 4: Bring the coverage to 100%
+
+1. Use the `covr` R package to check the coverage of your package:
+
+   ```r
+   covr::package_coverage()
+   ```
+
+   Write down the coverage of the package and of each file.
+   To see which lines were not run, use `covr::report()` (an interactive
+   view of each file; it needs the `DT` package) or `covr::zero_coverage()`
+   (a table of those lines).
+
+2. Add tests until every file has 100% coverage. Run
+   `covr::package_coverage()` again to confirm. Then commit and push.
+
+3. Add a short section to `README.Rmd` that reports the coverage before and
+   after your new tests, and explains which lines your tests from Parts 2 and 3
+   did not run and why. Knit `README.Rmd` so that `README.md` is updated too.
+
+# Part 5: AI disclosure
+
+Per the course syllabus, add a short section to `README.Rmd` (and knit it) that describes how
+you used AI tools on this assignment, if at all. Include which parts you used
+them for and what you changed about their output. "I did not use AI for this
+assignment" is a complete answer if it is true.

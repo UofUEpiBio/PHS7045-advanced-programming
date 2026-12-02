@@ -164,7 +164,7 @@ book:
         - file: 13-rpkgs-i/slides.qmd
           target: _blank
           rel: noopener
-        - file: 13-rpkgs-i/lab.qmd
+        - file: 13-rpkgs-i/hw5.qmd
           target: _blank
           rel: noopener
     - part: "Automatic Reports with GitHub Actions"
