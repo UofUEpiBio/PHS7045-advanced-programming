@@ -328,7 +328,14 @@ By **Tuesday, December 1, 2026**, commit these four files to your GitHub reposit
 - `coverage.R` and `coverage.slurm`: your completed R and Bash scripts.
 - `ai/coverage.R` and `ai/coverage.slurm`: the AI-generated versions.
 
-Reference the homework's GitHub issue in your commit message (**issue: TBD**), then push the commit to GitHub. No report or logs are required.
+When you are done, make a final commit whose message **tags both instructors** and **includes the URL of the homework's issue** in the course repository, then push it:
+
+``` sh
+git commit -a -m "Homework 4 done @gvegayon and @tm-pham https://github.com/UofUEpiBio/PHS7045-advanced-programming/issues/93"
+git push
+```
+
+The mentions notify us, and the URL makes your commit appear as a cross-reference in [issue #93](https://github.com/UofUEpiBio/PHS7045-advanced-programming/issues/93){target="_blank"}, so we can find the commit you want graded. No report or logs are required.
 
 # References
 

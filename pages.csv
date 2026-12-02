@@ -23,7 +23,7 @@ date,week,session,name,issue,link_text,link,source,extra,notes,who,homework,home
 11/5/26,11,,No lecture or lab,,,,,,,
 11/10/26,12,Lecture and Lab,UofU's CHPC coding agents,,lab,10-slurm-practice/lab.html,10-slurm-practice/lab.qmd,,,CHPC
 11/12/26,12,Lecture and Lab,"Simulating π on CHPC",,slides,11-simpi/slides.html,11-simpi/slides.qmd,,,Mui
-11/17/26,13,Lab,More practice with slurm,,slides,12-slurm-week2/slides.html,12-slurm-week2/slides.qmd,,,George
+11/17/26,13,Lab,More practice with slurm,93,slides,12-slurm-week2/slides.html,12-slurm-week2/slides.qmd,,,George
 11/19/26,13,Lecture,R packages I,,slides,13-rpkgs-i/slides.html,13-rpkgs-i/slides.qmd,,Mui out,George,12-slurm-week2/hw4.html,12-slurm-week2/hw4.qmd
 11/24/26,14,Lecture,R packages I (cont'd),,,,,,Mui out,George
 11/26/26,14,Lab,Thanksgiving recess,,,,,,,
