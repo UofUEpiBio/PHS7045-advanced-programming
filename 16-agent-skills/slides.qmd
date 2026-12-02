@@ -6,21 +6,15 @@ date: December 3, 2026
 bibliography: references.bib
 ---
 
-## Where we are
-
-In week 1 you wrote an `AGENTS.md` file that tells your agent how to help you in this class. In Bonus Track 1 you learned to prompt, run, and verify. On Tuesday you ran `document()`, `test()`, and `check()` on an R package, by hand, several times in a row.
+## Agenda
 
 Today we put a workflow you repeat into a **skill**: a short file of instructions that your agent loads only when the task calls for it. A skill is essentially a folder with one Markdown file in it.
 
-How is that different from what you already use? A prompt is a one-off request that is gone when the session ends, and `AGENTS.md` holds standing rules that are read in every session. A tool or connector (such as an MCP server) gives the agent a new *ability*, like searching PubMed; a skill adds no new abilities, only *know-how*: the steps for doing one kind of task well with the abilities the agent already has.
-
-This lecture and lab are interleaved: each idea is followed by an activity. Work on your own except in Activity 4. As in all our labs, keep a record of **every prompt you send and a short note on what came back** in a Quarto document, `agent-skills.qmd`, in your class repository; submit it and its rendered HTML through GitHub by Sunday, with links to the commits that add your skills.
-
 Today has four parts:
 
-1. **What a skill is:** why `AGENTS.md` is not enough, and what is inside a skill.
-2. **Skills that already exist:** the ones built into your tool (Activity 1) and the ones CHPC provides (Activity 2, on the cluster).
-3. **Writing your own:** a demo, the description, then writing, testing, and reviewing a skill (Activities 3 and 4).
+1. **What is a skill?** the components of a skill and how it differs from what you're already using. 
+2. **Skills that already exist:** the ones built into your tool and the ones CHPC provides (Activity 1, on the cluster).
+3. **Writing your own skill:** a demo, the description, then writing, testing, and reviewing a skill (Activities 2 and 3).
 4. **Trust and limits:** reading skills before you install them, and when not to write one.
 
 If you finish early, try the [bonus](#bonus-a-skill-with-a-script-and-references): a harder skill, `r-speedup`, that uses scripts and reference files.
@@ -28,7 +22,7 @@ If you finish early, try the [bonus](#bonus-a-skill-with-a-script-and-references
 ### Before we start
 
 1. **On your laptop:** open your copy of `egpkg` from Tuesday's [R packages lab](../13-rpkgs-i/lab.qmd) in VS Code. You need at least Question 2 of that lab done: the `myplot()` function and a `tests/testthat/` folder. If you did not get that far, do Questions 1 and 2 first.
-2. **On CHPC:** open a second VS Code window connected to CHPC, as in [Lab 11](../11-simpi/slides.qmd), and check that Codex still starts there (`module load codex`, then `codex`). Then get a fresh copy of the Lab 11 files; you fixed the buggy script for homework, and today we need it broken again:
+2. **On CHPC:** open a second VS Code window connected to CHPC, as in [Lab 11](../11-simpi/slides.qmd), and check that either Claude Code or Codex still starts there (`module load codex`, then `codex`). Then get a fresh copy of the Lab 11 files – we will need the buggy script from your last homework again. 
 
     ```{.bash}
     mkdir -p ~/skills-demo && cd ~/skills-demo
@@ -36,21 +30,22 @@ If you finish early, try the [bonus](#bonus-a-skill-with-a-script-and-references
     unzip lab11.zip
     ```
 
-3. Create `agent-skills.qmd` in your class repository, not in the package.
 
-If you cannot get onto CHPC today, follow Activity 2 on the projector and do it at home.
+If you cannot get onto CHPC today, follow Activity 1 on the projector and do it at home.
 
-# What a skill is
+# What is a skill?
 
 ## The same instructions, every time
 
-Your agent reads `AGENTS.md` at the start of every session in that folder. That is the right place for rules that are always true: "don't give me full solutions," "document functions with `roxygen2`," "use `data.table`."
+Your agent reads `AGENTS.md` at the start of every session in that folder. That is the right place for rules that are always true: "don't give me full solutions," "document functions with `roxygen2`."
 
 Now imagine adding every workflow you have learned this semester to that file: how to write tests for a package, how to write a Slurm script for CHPC, the five checks from Bonus Track 1. The file grows to several pages, and the agent reads all of it in every session, even when you only asked it to rename a variable. Recall from week 1 that the context window is finite. Instructions that are irrelevant to the task still take up space, and long instruction files tend to be followed less reliably.
 
-What we want instead is a short menu that is always in context, and the full recipe only when it is needed.
+What we want instead works like a restaurant: the agent always has a short **menu** in front of it, and fetches the full **recipe** only when someone orders that dish. Each skill provides both: one line on the menu (its name and description) and a recipe (its full instructions).
 
-## Skills: a menu and a recipe book
+Note that this is different from a tool or connector (such as an MCP server) which gives the agent a new *ability*, like searching PubMed. A skill adds no new abilities, only *know-how*: the steps for doing one kind of task well with the abilities the agent already has.
+
+## `AGENTS.md` versus skills
 
 | | `AGENTS.md` | A skill |
 |---|---|---|
@@ -65,7 +60,7 @@ Skills use what is called **progressive disclosure**. The agent reads a skill in
 2. **When your request matches a description**, it reads the whole `SKILL.md` file.
 3. **If `SKILL.md` points to other files** (a script, a longer reference document), it opens them only when a step needs them.
 
-So you can have many skills installed and the ones you don't use cost almost nothing. A skill is not a plugin or a code library. It is written instructions, much like the onboarding document you would hand to a new research assistant.
+So you can have many skills installed and the ones you don't use cost almost nothing.
 
 ## One format, three tools
 
@@ -113,7 +108,7 @@ The body has no required structure. Write it as you would write instructions for
 
 # Skills that already exist
 
-Before you write a skill, check whether someone has already written it. Your tool ships with some, and CHPC provides its own.
+Before you write a skill, check whether someone has already written it. Your tool ships with some, CHPC provides its own, and there are plenty published on Github.
 
 ## Built into your tool
 
@@ -131,10 +126,7 @@ Security review is aimed mostly at code that runs as a service, like a web app. 
 
 If you use Antigravity, type `/` and look at what your tool offers; the lists differ between tools and change often.
 
-## Activity 1 (5 minutes): review Tuesday's work
-
-1. In your copy of `egpkg`, run your tool's review skill on the changes you made on Tuesday. If you have already committed everything, choose what to review from the `/review` menu in Codex, or name the files in Claude Code: `/code-review R/myplot.R tests/`.
-2. Read the findings. Pick one you accept and one you reject, and write down why in `agent-skills.qmd`. Fix nothing yet.
+Use your tool's review skill on your work before you submit it, starting with the final project. As with any review, read each finding and decide for yourself whether it is right.
 
 ## Skills from CHPC
 
@@ -156,7 +148,7 @@ Only the agents you start **in a terminal** use CHPC's skills, as you did in Lab
 
 We will look at `job-triage` together on the cluster: how its folder is organized, what its description says, and how its steps keep the agent from guessing.
 
-## Activity 2 (12 minutes): a skill on the cluster
+## Activity 1 (17 minutes): a skill on the cluster
 
 Work in `~/skills-demo/lab11/buggy` on CHPC, in the VS Code window connected to CHPC.
 
@@ -183,13 +175,13 @@ Work in `~/skills-demo/lab11/buggy` on CHPC, in the VS Code window connected to 
 
     Which skill answers now? Why not `job-triage`? (Hint: look at how the R script decides how many cores to use.)
 
-Write down in `agent-skills.qmd`: the prompts, which skill was used each time, and one thing the agent did that it probably would not have done without the skill.
+Compare with your neighbor: which skill was used each time, and what is one thing the agent did that it probably would not have done without the skill?
 
 # Writing your own
 
 ## Demo: a skill that writes tests
 
-On Tuesday you wrote your first `testthat` tests by hand: one that checks that `myplot()` stops on non-numeric input and, if you got to Question 3, one that compares `ps_match()` with an R version. Deciding *what* to test is the hard part, and it is a task you will repeat for every function you write. Here is a skill for it. You can [download it](r-pkg-tests/SKILL.md) or copy it from the box below.
+In one of our last sessions, you have written your first `testthat` tests by hand, e.g., one that checks that `myplot()` stops on non-numeric input. Deciding *what* to test is the hard part, and it is a task you will repeat for every function you write. Here is a skill for it. You can [download it](r-pkg-tests/SKILL.md) or copy it from the box below.
 
 ```{r}
 #| label: show-skill
@@ -206,7 +198,7 @@ Each part of the file has a job:
 - **The report** fixes the format of the answer, and asks the agent to say what it left out and why.
 - **The rules** are guardrails. Two of them come straight from this course: the agent does not touch your code (your `AGENTS.md`), and the expected values come from a known answer, not from the function's own output (Bonus Track 1). A test that copies the output passes today and will keep passing even if the function was wrong from the start.
 
-### Isn't that what GitHub Actions does?
+### Similarity to GitHub Actions
 
 `egpkg` already has a GitHub Action: the workflow in `.github/workflows/` that you looked at on Tuesday. On every push it runs `R CMD check`, which runs your tests. Both automate part of the work, but they do different jobs:
 
@@ -237,21 +229,21 @@ A few habits that help:
 - Use the words you would actually type, including the casual ones.
 - Add a limit: "Only for...", "Not for...".
 
-`job-triage`'s description, which we looked at on the cluster, is a good model. It starts with when to use it (a job failed, was cancelled, won't start, or gave unexpected output), names the actual errors people see in their logs (out-of-memory kills, walltime exceeded, an invalid partition or account, missing modules), and ends by saying how it differs from `slurm-utilization-audit`: that one is for jobs that ran but were inefficient. That last sentence is what sent your second question in Activity 2 to a different skill.
+`job-triage`'s description, which we looked at on the cluster, is a good model. It starts with when to use it (a job failed, was cancelled, won't start, or gave unexpected output), names the actual errors people see in their logs (out-of-memory kills, walltime exceeded, an invalid partition or account, missing modules), and ends by saying how it differs from `slurm-utilization-audit`: that one is for jobs that ran but were inefficient. That last sentence is what sent your second question in Activity 1 to a different skill.
 
 Most tools also let you call a skill by name: `/r-pkg-tests` in Claude Code, `$r-pkg-tests` in Codex. That is useful, but test the automatic trigger anyway. It is how the skill gets used on the day you forget it exists.
 
-## Activity 3 (22 minutes): write and test your own skill
+## Activity 2 (22 minutes): write and test your own skill
 
 **Optional warm-up.** Install the demo skill: in the root of `egpkg`, create `.agents/skills/r-pkg-tests/SKILL.md` (Codex, Antigravity) or `.claude/skills/r-pkg-tests/SKILL.md` (Claude Code) with the content above. In a new session, ask *"What are the tests for myplot() missing?"* without naming the skill, and check that the agent proposes test cases and waits for you.
 
 **Write your own.** Pick a workflow you have done at least a few times this semester. Some ideas:
 
-| Skill | What it does | Where it goes |
-|---|---|---|
-| `roxygen-docs` | Writes or reviews `roxygen2` documentation for the functions in `R/`, following your conventions: which tags are required, examples that run, what `@return` must say. | Your copy of `egpkg` |
-| `slurm-job` | Writes a Slurm script for CHPC from a short description of the job, starting from the header you used in Lab 11. Compare it with CHPC's `partition-selection` afterwards. | Your class repository |
-| Your own | Anything you have explained to an agent more than twice. | Wherever you would use it |
+| Skill | What it does |
+|---|---|
+| `roxygen-docs` | Writes or reviews `roxygen2` documentation for the functions in `R/`, following your conventions: which tags are required, examples that run, what `@return` must say. |
+| `slurm-job` | Writes a Slurm script for CHPC from a short description of the job, starting from the header you used in Lab 11. Compare it with CHPC's `partition-selection` afterwards. |
+| Your own | Anything you have explained to an agent more than twice. |
 
 As always in this course, the first version is yours: write the skill **without AI**. Start from this template:
 
@@ -306,16 +298,16 @@ usethis::use_build_ignore(c(".agents", ".claude"))
 
 1. Write five prompts: three that **should** use your skill (word them differently, and in at least one avoid every word in the description), and two that **should not** (a similar topic, but a different task).
 2. Run each prompt in a **new session**, so that earlier messages do not steer the agent.
-3. Record the results in `agent-skills.qmd`:
+3. Keep track of the results in a table like this one:
 
     | Prompt | Should use the skill? | Did it? | Notes |
     |---|---|---|---|
     | ... | yes | | |
     | ... | no | | |
 
-4. If the agent got any of them wrong, edit the **description** (the agent has not read the body when it decides) and rerun the prompts that failed. Record the description before and after.
+4. If the agent got any of them wrong, edit the **description** (the agent has not read the body when it decides) and rerun the prompts that failed. Keep the old description so you can compare.
 
-## Activity 4 (8 minutes): swap and review
+## Activity 3 (8 minutes): swap and review
 
 1. Give your skill to your neighbor. They install it and use it on their own project **without you explaining anything**. Watch where they get stuck. Everything you end up explaining out loud belongs in `SKILL.md`; add it.
 2. Ask a *different* agent or model from the one you usually use to review your skill. Paste your `SKILL.md` after this prompt:
@@ -342,7 +334,7 @@ A skill can tell your agent to run shell commands and the scripts in its `script
 - Reading files outside the project, such as your home directory, `~/.ssh`, or credentials.
 - Instructions to skip confirmations, hide what it is doing, or ignore your other instructions.
 
-Install only what you need, from sources you trust. CHPC makes this a rule on its clusters: outside skills that can run code need CHPC's approval, and no outside AI tools are allowed in the Protected Environment [@chpcCodingAgentsDocs]. And the rule from Bonus Track 1 still applies: a skill does not change what the agent can see. Protected data still stays out of any folder a cloud agent works in.
+Install only what you need, from sources you trust. CHPC makes this a rule on its clusters: outside skills that can run code need CHPC's approval, and no outside AI tools are allowed in the Protected Environment [@chpcCodingAgentsDocs]. A skill does not change what the agent can see. Protected data still stays out of any folder a cloud agent works in.
 
 ## Discussion (3 minutes): read before you install
 
@@ -397,7 +389,7 @@ Any one of these is a reason not to install it. `job-triage` reads your home dir
 
 The last row matters. A skill is still instructions that a language model interprets, and it can skip a step or misread one. If a step *must* happen, put it in code: a `testthat` test, a script, a check in GitHub Actions. A skill makes the agent more consistent; it does not replace verifying what it did.
 
-To finish `agent-skills.qmd`, write two or three sentences: which workflow from this semester would you *not* turn into a skill, and what would you use instead?
+Before you leave, think of one workflow from this semester that you would *not* turn into a skill. What would you use instead?
 
 ## Takeaways
 
@@ -408,7 +400,7 @@ To finish `agent-skills.qmd`, write two or three sentences: which workflow from 
 - Write skills for workflows you repeat, and put steps that must not be skipped in code.
 - Read a skill before you install it.
 
-Commit your skill. You are welcome to use it during the final project hackathon next week. Finish `agent-skills.qmd` at home if you did not get through everything; it is due Sunday as usual.
+Commit your skill. You are welcome to use it during the final project hackathon next week.
 
 # Bonus: a skill with a script and references
 
@@ -516,7 +508,7 @@ TODO
     }
     ```
 
-2. **The trigger.** Three prompts that should use the skill and two that should not, each in a new session, as in Activity 3. "What does this function do?" should not trigger it.
+2. **The trigger.** Three prompts that should use the skill and two that should not, each in a new session, as in Activity 2. "What does this function do?" should not trigger it.
 3. **The gate.** Write a `moving_avg_fast()` by hand that is fast but wrong; for example, drop the last element. Run the skill on it. If the agent reports a speedup anyway, your script or your rules are not doing their job.
 4. **The references.** Which reference file did the agent read? Only one? Was it the right one for what the profile showed?
 5. **Your own code.** Try the skill on a slow function from your midterm project or a homework. Read the fast version line by line before you keep it.
