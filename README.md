@@ -204,7 +204,7 @@ R functions and slides due before class</td>
 <td style="text-align: right;">13</td>
 <td style="text-align: left;">11/17/26</td>
 <td style="text-align: left;">Lab</td>
-<td style="text-align: left;">More practice with slurm</td>
+<td style="text-align: left;">More practice with slurm (Issue <a href="https://github.com/UofUEpiBio/PHS7045-advanced-programming//issues/93" target="_blank" rel="noopener">93</a>)</td>
 <td style="text-align: left;"><a href="https://UofUEpiBio.github.io/PHS7045-advanced-programming/12-slurm-week2/slides.html" target="_blank" rel="noopener">slides</a> (<a href="https://github.com/UofUEpiBio/PHS7045-advanced-programming/blob/main/12-slurm-week2/slides.qmd" target="_blank" rel="noopener">source</a>)</td>
 </tr>
 <tr>
@@ -233,9 +233,9 @@ R functions and slides due before class</td>
 <td style="text-align: right;">15</td>
 <td style="text-align: left;">12/1/26</td>
 <td style="text-align: left;">Lecture and Lab</td>
-<td style="text-align: left;">R packages I (lab) and Automatic Reports with GitHub Actions</td>
-<td style="text-align: left;"><a href="https://UofUEpiBio.github.io/PHS7045-advanced-programming/13-rpkgs-i/lab.html" target="_blank" rel="noopener">R packages I lab</a> (<a href="https://github.com/UofUEpiBio/PHS7045-advanced-programming/blob/main/13-rpkgs-i/lab.qmd" target="_blank" rel="noopener">source</a>)<br />
-<a href="https://UofUEpiBio.github.io/PHS7045-advanced-programming/15-autoreport/slides.html" target="_blank" rel="noopener">Automatic Reports slides</a> (<a href="https://github.com/UofUEpiBio/PHS7045-advanced-programming/blob/main/15-autoreport/slides.qmd" target="_blank" rel="noopener">source</a>)</td>
+<td style="text-align: left;">R packages I and Automatic Reports with GitHub Actions</td>
+<td style="text-align: left;"><a href="https://UofUEpiBio.github.io/PHS7045-advanced-programming/15-autoreport/slides.html" target="_blank" rel="noopener">Automatic Reports slides</a> (<a href="https://github.com/UofUEpiBio/PHS7045-advanced-programming/blob/main/15-autoreport/slides.qmd" target="_blank" rel="noopener">source</a>)<br />
+<a href="https://UofUEpiBio.github.io/PHS7045-advanced-programming/13-rpkgs-i/hw5.html" target="_blank" rel="noopener">homework</a> (<a href="https://github.com/UofUEpiBio/PHS7045-advanced-programming/blob/main/13-rpkgs-i/hw5.qmd" target="_blank" rel="noopener">source</a>)</td>
 </tr>
 <tr>
 <td style="text-align: right;">15</td>

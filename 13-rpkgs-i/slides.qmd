@@ -42,7 +42,7 @@ slides_eval <- TRUE
 
 3.  **covr**: (An R package for) "Test Coverage for Packages" ([read more](https://cran.r-project.org/package=covr)).
 
-4.  **RStudio**: "RStudio is an integrated development environment (IDE) for R" ([read more](https://cran.r-project.org/package=covr)).
+4.  **RStudio**: "RStudio is an integrated development environment (IDE) for R" ([read more](https://posit.co/products/open-source/rstudio/)).
 
 5.  **valgrind**: (if you use C/C++ code) "a memory error detector" ([read more](http://valgrind.org/)).
 
