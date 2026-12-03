@@ -267,6 +267,7 @@ In a new session, ask *"The function in moving_avg.R takes forever on a long vec
 | Skill | What it does |
 |---|---|
 | `slurm-job` | Writes a Slurm script for CHPC from a short description of the job, starting from the header you used in Lab 11. You can write and test it on your laptop: the agent only writes the script, and you submit it on CHPC. |
+| `r-pkg-news` | Drafts the `NEWS.md` entries for an R package from the git history since the last release: which changes matter to users, and which could break their code. A GitHub Action can check that `NEWS.md` changed, but it cannot decide what to write in it. |
 | Your own | Anything you have explained to an agent more than twice. |
 
 As always in this course, the first version is yours: write the skill **without AI**. In VS Code, create `.agents/skills/<your-skill-name>/SKILL.md` (or `.claude/skills/...`) and start from this template:
