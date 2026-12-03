@@ -17,12 +17,13 @@ Today has four parts:
 3. **Writing your own skill:** a demo, the description, then writing, testing, and reviewing a skill (Activities 2 and 3).
 4. **Trust and limits:** reading skills before you install them, and when not to write one.
 
-If you finish early, try the [bonus](#bonus-a-skill-with-a-script-and-references): a harder skill, `r-speedup`, that uses scripts and reference files.
+If you finish early, try the [bonus](#bonus): extend the demo skill, `r-speedup`, with a script and reference files.
 
 ### Before we start
 
-1. **On your laptop:** open your copy of `egpkg` from Tuesday's [R packages lab](../13-rpkgs-i/lab.qmd) in VS Code. You need at least Question 2 of that lab done: the `myplot()` function and a `tests/testthat/` folder. If you did not get that far, do Questions 1 and 2 first.
-2. **On CHPC:** open a second VS Code window connected to CHPC, as in [Lab 11](../11-simpi/slides.qmd), and check that either Claude Code or Codex still starts there (`module load codex`, then `codex`). Then get a fresh copy of the Lab 11 files – we will need the buggy script from your last homework again. 
+You need two VS Code windows today:
+
+1. **On CHPC, for Activity 1.** Open a VS Code window connected to CHPC, as in [Lab 11](../11-simpi/slides.qmd), and check that either Claude Code or Codex still starts there (`module load codex`, then `codex`). Then get a fresh copy of the Lab 11 files – we will need the buggy script from your last homework again.
 
     ```{.bash}
     mkdir -p ~/skills-demo && cd ~/skills-demo
@@ -30,6 +31,7 @@ If you finish early, try the [bonus](#bonus-a-skill-with-a-script-and-references
     unzip lab11.zip
     ```
 
+2. **On your laptop, for Activities 2 and 3.** VS Code with your agent (Claude Code, Codex, or Antigravity), git that can push to your GitHub account, and the R package `bench` from week 3 (if `library(bench)` fails, run `install.packages("bench")`).
 
 If you cannot get onto CHPC today, follow Activity 1 on the projector and do it at home.
 
@@ -39,7 +41,7 @@ If you cannot get onto CHPC today, follow Activity 1 on the projector and do it 
 
 Your agent reads `AGENTS.md` at the start of every session in that folder. That is the right place for rules that are always true: "don't give me full solutions," "document functions with `roxygen2`."
 
-Now imagine adding every workflow you have learned this semester to that file: how to write tests for a package, how to write a Slurm script for CHPC, the five checks from Bonus Track 1. The file grows to several pages, and the agent reads all of it in every session, even when you only asked it to rename a variable. Recall from week 1 that the context window is finite. Instructions that are irrelevant to the task still take up space, and long instruction files tend to be followed less reliably.
+Now imagine adding every workflow you have learned this semester to that file: how to speed up a slow function, how to write a Slurm script for CHPC, the five checks from Bonus Track 1. The file grows to several pages, and the agent reads all of it in every session, even when you only asked it to rename a variable. Recall from week 1 that the context window is finite. Instructions that are irrelevant to the task still take up space, and long instruction files tend to be followed less reliably.
 
 What we want instead works like a restaurant: the agent always has a short **menu** in front of it, and fetches the full **recipe** only when someone orders that dish. Each skill provides both: one line on the menu (its name and description) and a recipe (its full instructions).
 
@@ -82,7 +84,7 @@ These folder names have changed between versions of the tools. If your agent doe
 
 ```{.default}
 .agents/skills/
-└── r-pkg-tests/
+└── r-speedup/
     ├── SKILL.md        # required
     ├── scripts/        # optional: code the agent can run
     └── references/     # optional: longer documents, read only when needed
@@ -92,7 +94,7 @@ These folder names have changed between versions of the tools. If your agent doe
 
 ```{.markdown}
 ---
-name: r-pkg-tests
+name: r-speedup
 description: What the skill does. Use when ...
 ---
 
@@ -179,28 +181,28 @@ Compare with your neighbor: which skill was used each time, and what is one thin
 
 # Writing your own
 
-## Demo: a skill that writes tests
+## Demo: a skill that speeds up R code
 
-In one of our last sessions, you have written your first `testthat` tests by hand, e.g., one that checks that `myplot()` stops on non-numeric input. Deciding *what* to test is the hard part, and it is a task you will repeat for every function you write. Here is a skill for it. You can [download it](r-pkg-tests/SKILL.md) or copy it from the box below.
+This semester you have made R code faster in several ways: you [profiled](../04-debugging-and-profiling/slides.qmd) to find where the time goes, rewrote loops in [C++ with Rcpp](../06-rcpp/slides.qmd), and ran independent pieces [in parallel](../07-parallel-computing/slides.qmd). Each time, the hard part was the same: measure first, pick the right fix, and check that the fast version still gives the same answer. Here is a skill for that workflow. You can [download it](r-speedup/SKILL.md) or copy it from the box below.
 
 ```{r}
 #| label: show-skill
 #| echo: false
 #| comment: ""
 #| class-output: markdown
-cat(readLines("r-pkg-tests/SKILL.md"), sep = "\n")
+cat(readLines("r-speedup/SKILL.md"), sep = "\n")
 ```
 
 Each part of the file has a job:
 
-- **The description** says what the skill does, lists the situations where it applies in words a user would type ("add tests," "what the tests are missing," "edge cases"), and sets limits ("only for R packages that already use testthat," "not for fixing the function").
-- **The steps** set the order and include a checkpoint: the agent proposes the test cases and waits for you before it writes any code. That is where your judgment comes in. (`job-triage` has the same kind of checkpoint: no diagnosis before there is evidence.)
-- **The report** fixes the format of the answer, and asks the agent to say what it left out and why.
-- **The rules** are guardrails. Two of them come straight from this course: the agent does not touch your code (your `AGENTS.md`), and the expected values come from a known answer, not from the function's own output (Bonus Track 1). A test that copies the output passes today and will keep passing even if the function was wrong from the start.
+- **The description** says what the skill does, lists the situations where it applies in words a user would type ("slow," "takes forever," "make it faster," "profile"), and sets limits ("not for code that stops with an error," "not for choosing Slurm resources").
+- **The steps** set the order and include a checkpoint: the agent profiles, tells you where the time goes, and waits for you before it writes any code. That is where your judgment comes in. (`job-triage` has the same kind of checkpoint: no diagnosis before there is evidence.)
+- **The report** fixes the format of the answer, and puts `Results identical` in it, so you see at a glance whether the speedup counts.
+- **The rules** are guardrails. Two of them come straight from this course: the agent does not touch your original code (your `AGENTS.md`), and a faster version that gives a different answer is not a speedup (Bonus Track 1). The rule about `detectCores()` is the problem you found in Activity 1.
 
 ### Similarity to GitHub Actions
 
-`egpkg` already has a GitHub Action: the workflow in `.github/workflows/` that you looked at on Tuesday. On every push it runs `R CMD check`, which runs your tests. Both automate part of the work, but they do different jobs:
+The workflow from Tuesday's lecture, `.github/workflows/R-CMD-check.yaml`, is a GitHub Action: on every push it runs `R CMD check`, which also runs your tests. A skill and an Action both automate part of the work, but they do different jobs:
 
 | | GitHub Action | Skill |
 |---|---|---|
@@ -208,9 +210,9 @@ Each part of the file has a job:
 | **Who runs it** | GitHub's servers | Your agent, on your computer |
 | **When it runs** | On an event: a push, a pull request, a schedule | When your request matches the description |
 | **Same every time?** | Yes, exactly the same commands | No; the agent interprets the steps |
-| **Can it decide what to test?** | No; it runs the tests you have | Yes; that is what this skill is for |
+| **Can it decide how to make code faster?** | No; it runs the commands you wrote | Yes; that is what this skill is for |
 
-They work together: **the skill helps you write the tests, and the Action runs them on every push from then on.** This is the general pattern. Use a skill for the part of a workflow that needs judgment, and put the part that must happen the same way every time in code.
+They work together: **the skill helps you write the faster version, and a test that compares it with the original, run by the Action on every push, makes sure it keeps giving the same answer.** This is the general pattern. Use a skill for the part of a workflow that needs judgment, and put the part that must happen the same way every time in code.
 
 ## Writing the description
 
@@ -218,9 +220,9 @@ A skill that never gets used is usually a description problem, not an instructio
 
 | Weak description | What is wrong | Better |
 |---|---|---|
-| `Helps with R packages.` | No "when." It matches almost any request about R, and none of them clearly. | `Writes testthat tests for a function in an R package ... Use when the user asks to add, write, or improve tests ...` |
-| `Uses testthat.` | Names the tool, not the words people type. Nobody asks "please use `testthat`"; they ask "does this handle edge cases?" | List the situations and phrases: "add tests," "what are the tests missing," "edge cases." |
-| `Use for packages and code quality and testing and documentation.` | Too broad. It will compete with every other skill you write. | One task per skill. Split it into `r-pkg-tests` and `roxygen-docs`. |
+| `Helps with R code.` | No "when." It matches almost any request about R, and none of them clearly. | `Speeds up a slow R function ... Use when the user says their R code is slow or takes forever ...` |
+| `Uses bench::mark().` | Names the tool, not the words people type. Nobody asks "please use `bench::mark()`"; they say "this takes forever." | List the situations and phrases: "slow," "takes forever," "make it faster," "profile this." |
+| `Use for speed and parallel computing and Slurm jobs and cluster resources.` | Too broad. It will compete with every other skill you write, including CHPC's. | One task per skill. Split it into `r-speedup` and `slurm-job`. |
 
 A few habits that help:
 
@@ -231,21 +233,44 @@ A few habits that help:
 
 `job-triage`'s description, which we looked at on the cluster, is a good model. It starts with when to use it (a job failed, was cancelled, won't start, or gave unexpected output), names the actual errors people see in their logs (out-of-memory kills, walltime exceeded, an invalid partition or account, missing modules), and ends by saying how it differs from `slurm-utilization-audit`: that one is for jobs that ran but were inefficient. That last sentence is what sent your second question in Activity 1 to a different skill.
 
-Most tools also let you call a skill by name: `/r-pkg-tests` in Claude Code, `$r-pkg-tests` in Codex. That is useful, but test the automatic trigger anyway. It is how the skill gets used on the day you forget it exists.
+Most tools also let you call a skill by name: `/r-speedup` in Claude Code, `$r-speedup` in Codex. That is useful, but test the automatic trigger anyway. It is how the skill gets used on the day you forget it exists.
 
-## Activity 2 (22 minutes): write and test your own skill
+## Activity 2 (20 minutes): write and test your own skill
 
-**Optional warm-up.** Install the demo skill: in the root of `egpkg`, create `.agents/skills/r-pkg-tests/SKILL.md` (Codex, Antigravity) or `.claude/skills/r-pkg-tests/SKILL.md` (Claude Code) with the content above. In a new session, ask *"What are the tests for myplot() missing?"* without naming the skill, and check that the agent proposes test cases and waits for you.
+From here on, work on your laptop. First, make a home for your skills:
+
+1. On GitHub, create a new **public** repository called `agent-skills`, with a README so that it is not empty. Public means anyone can read it, so a skill must never contain tokens, passwords, or paths to protected data.
+2. Clone it and open the folder in VS Code:
+
+    ```{.bash}
+    git clone https://github.com/<your-username>/agent-skills
+    ```
+
+Start your agent in this folder. It finds the skills in `.agents/skills/` (Codex, Antigravity) or `.claude/skills/` (Claude Code) inside it. To create a file in a new folder, right-click in VS Code's Explorer, choose **New File...**, and type the whole path, such as `.agents/skills/r-speedup/SKILL.md`; VS Code creates the folders.
+
+**Optional warm-up.** Install the demo skill: create `.agents/skills/r-speedup/SKILL.md` (Codex, Antigravity) or `.claude/skills/r-speedup/SKILL.md` (Claude Code) with the content above. Save this function in `moving_avg.R` in the same repository:
+
+```{.r}
+moving_avg <- function(x, k) {
+  out <- c()
+  for (i in seq_len(length(x) - k + 1)) {
+    out <- c(out, mean(x[i:(i + k - 1)]))
+  }
+  out
+}
+```
+
+In a new session, ask *"The function in moving_avg.R takes forever on a long vector. Can you help?"* without naming the skill. Check that the agent profiles first, tells you where the time goes, and waits for you before it writes any code.
 
 **Write your own.** Pick a workflow you have done at least a few times this semester. Some ideas:
 
 | Skill | What it does |
 |---|---|
-| `roxygen-docs` | Writes or reviews `roxygen2` documentation for the functions in `R/`, following your conventions: which tags are required, examples that run, what `@return` must say. |
-| `slurm-job` | Writes a Slurm script for CHPC from a short description of the job, starting from the header you used in Lab 11. Compare it with CHPC's `partition-selection` afterwards. |
+| `slurm-job` | Writes a Slurm script for CHPC from a short description of the job, starting from the header you used in Lab 11. You can write and test it on your laptop: the agent only writes the script, and you submit it on CHPC. |
+| `r-pkg-news` | Drafts the `NEWS.md` entries for an R package from the git history since the last release: which changes matter to users, and which could break their code. A GitHub Action can check that `NEWS.md` changed, but it cannot decide what to write in it. |
 | Your own | Anything you have explained to an agent more than twice. |
 
-As always in this course, the first version is yours: write the skill **without AI**. Start from this template:
+As always in this course, the first version is yours: write the skill **without AI**. In VS Code, create `.agents/skills/<your-skill-name>/SKILL.md` (or `.claude/skills/...`) and start from this template:
 
 ```{.markdown}
 ---
@@ -286,9 +311,9 @@ Before you move on, check:
 Copy the header of `01-sapply.slurm` from [Lab 11](../11-simpi/slides.qmd) into the skill as a template, and say which lines the agent may change (job name, time, memory, cores) and which it must not (account and partition). Add a rule that it must not run `sbatch`; you submit the job yourself.
 :::
 
-**Install it and check that the agent sees it.** Put the folder in your tool's skills folder, start a new session, and ask *"Which skills can you use in this project?"* If your skill is not listed, check the folder name, the file name (exactly `SKILL.md`), and that the file starts with a `---` line. Many tools look for skills only when a session starts, so start a new session (or reload the VS Code window) after each fix.
+**Check that the agent sees it.** Start a new session in your `agent-skills` folder and ask *"Which skills can you use in this project?"* If your skill is not listed, check the folder name, the file name (exactly `SKILL.md`), and that the file starts with a `---` line. Many tools look for skills only when a session starts, so start a new session (or reload the VS Code window) after each fix.
 
-If the skill lives in `egpkg`, keep the skills folder out of the built package; otherwise `R CMD check`, and with it the Action, reports a NOTE about hidden files and directories:
+If you later keep a skill inside an R package (for example, your final project), keep the skills folder out of the built package; otherwise `R CMD check`, and with it the Action, reports a NOTE about hidden files and directories:
 
 ```{.r}
 usethis::use_build_ignore(c(".agents", ".claude"))
@@ -307,10 +332,26 @@ usethis::use_build_ignore(c(".agents", ".claude"))
 
 4. If the agent got any of them wrong, edit the **description** (the agent has not read the body when it decides) and rerun the prompts that failed. Keep the old description so you can compare.
 
-## Activity 3 (8 minutes): swap and review
+## Activity 3 (10 minutes): share, swap, and review
 
-1. Give your skill to your neighbor. They install it and use it on their own project **without you explaining anything**. Watch where they get stuck. Everything you end up explaining out loud belongs in `SKILL.md`; add it.
-2. Ask a *different* agent or model from the one you usually use to review your skill. Paste your `SKILL.md` after this prompt:
+1. **Push your skill.** In your `agent-skills` folder:
+
+    ```{.bash}
+    git add .
+    git commit -m "Added <your-skill-name> skill"
+    git push
+    ```
+
+2. **Share it.** Post a comment on [issue #95](https://github.com/UofUEpiBio/PHS7045-advanced-programming/issues/95) with the link to your repository and one sentence on what your skill does.
+3. **Swap.** Clone your neighbor's repository next to yours, and read their `SKILL.md` before you use it (Part 4 explains why):
+
+    ```{.bash}
+    cd ..
+    git clone https://github.com/<their-username>/agent-skills <their-username>-skills
+    ```
+
+    Start your agent in their folder. If they use a different tool from you, copy their skill folder from `.agents/skills/` to `.claude/skills/`, or the other way round. Try the skill on a task it was written for **without them explaining anything**, while they watch where you get stuck. Everything they end up explaining out loud belongs in their `SKILL.md`.
+4. Ask a *different* agent or model from the one you usually use to review your skill. Paste your `SKILL.md` after this prompt:
 
     ```{.default}
     Review this agent skill (a SKILL.md file). Is the description specific
@@ -319,7 +360,7 @@ usethis::use_build_ignore(c(".agents", ".claude"))
     these instructions literally? List problems only; do not rewrite it.
     ```
 
-3. Note which suggestions you accept and which you reject, and why. Commit and push the final version of your skill.
+5. Note which suggestions you accept and which you reject, and why. Make the changes in VS Code, then commit and push them with a message that says what you changed. The history of the file then shows how the skill improved.
 
 # Trust and limits
 
@@ -400,21 +441,18 @@ Before you leave, think of one workflow from this semester that you would *not* 
 - Write skills for workflows you repeat, and put steps that must not be skipped in code.
 - Read a skill before you install it.
 
-Commit your skill. You are welcome to use it during the final project hackathon next week.
+Your skill is on GitHub now. You are welcome to use it, or a classmate's, during the final project hackathon next week.
 
-# Bonus: a skill with a script and references
+# Bonus: extend `r-speedup` with a script and references {#bonus}
 
-This part is optional. The demo skill was a single `SKILL.md` file. Real skills often do more, and this one uses three things `r-pkg-tests` did not:
+This part is optional. The demo skill is a single `SKILL.md` file, and it leaves two weaknesses that real skills avoid:
 
-- **The third stage of progressive disclosure.** The skill comes with reference files, and the agent reads only the one that fits the problem.
-- **A script for the step that must not be skipped.** Recall "if a step *must* happen, put it in code." Here a script, not the agent, decides whether the faster version gives the same answer.
-- **A choice.** The agent has to pick one strategy based on what profiling shows, instead of following a fixed list of steps.
+- **The check is left to the agent.** Step 5 asks the agent to compare the results before it reports a speedup. Recall "if a step *must* happen, put it in code." Here a script, not the agent, decides whether the faster version gives the same answer.
+- **All three strategies are in one file, in one line each.** That is enough to choose, not enough to do it well. Longer advice for each strategy belongs in reference files, and the agent reads only the one that fits what profiling showed: the third stage of progressive disclosure.
 
-There is no finished version below, only requirements and a skeleton. You write the skill, the script, and the reference files yourself, from your notes on [debugging and profiling](../04-debugging-and-profiling/slides.qmd), [C++ in R](../06-rcpp/slides.qmd), and [parallel computing](../07-parallel-computing/slides.qmd).
+There is no finished version below, only requirements. You write the script and the reference files yourself, from your notes on [debugging and profiling](../04-debugging-and-profiling/slides.qmd), [C++ in R](../06-rcpp/slides.qmd), and [parallel computing](../07-parallel-computing/slides.qmd).
 
-## The skill: `r-speedup`
-
-`r-speedup` takes a slow R function, finds out where the time goes, writes a faster version, and reports the speedup only after a script has confirmed that both versions return the same result.
+## The extended skill
 
 ```{.default}
 r-speedup/
@@ -429,14 +467,10 @@ r-speedup/
 
 ## Requirements
 
-**`SKILL.md`** must:
+**`SKILL.md`** changes in two places:
 
-- Have a description that triggers on the ways people actually complain about slow code ("this takes forever," "can you make this faster," "profile this") and says what the skill is not for.
-- Get the function and a realistic input. If the user gives no input, the agent builds a small one and shows it before going on.
-- Profile with `profvis` and report where the time goes before changing anything.
-- Pick **one** strategy, say why, and read only the matching file in `references/`.
-- Write the faster version as a new function, for example `f_fast()`, next to the original. The original is never edited.
-- Run `scripts/compare.R` and report only what it printed.
+- **Step 3** still picks one strategy and says why, and then reads only the matching file in `references/`.
+- **Step 5** runs `scripts/compare.R` instead of writing its own check, and the report copies `Results identical` from the script's output. Add a rule for what the agent does when the script fails.
 
 **`scripts/compare.R`** must:
 
@@ -444,7 +478,7 @@ r-speedup/
 |---|---|
 | **Input** | The original function, the fast function, and the input to call them with. You decide how they are passed (file paths, an `.rds` file, or arguments to `Rscript`). |
 | **Check first** | Call both functions on the same input and compare the results. If they differ, print the difference and stop. No timing is reported in that case. |
-| **Then time** | Only if the results match: time both with `microbenchmark` and print the median times and the speedup. |
+| **Then time** | Only if the results match: time both with `bench::mark()` and print the median times and the speedup. |
 | **Exit status** | End with a non-zero exit status when the results differ, so the agent cannot read a failure as a success. |
 | **Randomness** | If the function uses random numbers, both versions must be called with the same seed. |
 
@@ -454,63 +488,19 @@ r-speedup/
 - What goes wrong most often? (For example: integer overflow and 0-based indexing in C++; overhead and random number streams across workers in parallel code.)
 - How do you check the result, beyond `compare.R`?
 
-**The report** must contain the profiling result in one or two sentences, the strategy and why, a table of median times and speedup, and the line `Results identical: yes` or `no`, copied from the script's output.
-
-## Skeleton
-
-```{.markdown}
----
-name: r-speedup
-description: TODO. What it does, when to use it (in the words people type), and what it is not for.
----
-
-# Speed up an R function
-
-TODO: one or two sentences on what this skill is for.
-
-## Steps
-
-1. TODO: get the function and an input.
-2. TODO: profile. What to report?
-3. TODO: choose one strategy. Which reference file goes with which situation?
-4. TODO: write the fast version. Where, and under what name?
-5. TODO: run scripts/compare.R. How exactly?
-
-## Report
-
-TODO
-
-## Rules
-
-- TODO: what the agent must never do.
-- TODO: what happens when compare.R fails.
-```
-
 ::: {.callout-tip collapse="true"}
 ## Hints for `compare.R`
 
-- `all.equal()` returns `TRUE` or a character vector that describes the differences. It is never `FALSE`, so `if (!all.equal(a, b))` does not do what you expect. Look up `isTRUE()`.
+- `Rscript compare.R a b c` makes `commandArgs(trailingOnly = TRUE)` return `c("a", "b", "c")`. Passing file names this way and calling `source()` on them is one simple design.
 - `all.equal()` allows small numerical differences by default. Decide whether that is what you want, and say so in the skill.
 - An error in a script run with `Rscript` already ends with a non-zero exit status. Look up `?quit` if you want to set it yourself.
 :::
 
 ## Testing it
 
-1. **A function to try it on.** This one is slow on purpose:
-
-    ```{.r}
-    moving_avg <- function(x, k) {
-      out <- c()
-      for (i in seq_len(length(x) - k + 1)) {
-        out <- c(out, mean(x[i:(i + k - 1)]))
-      }
-      out
-    }
-    ```
-
-2. **The trigger.** Three prompts that should use the skill and two that should not, each in a new session, as in Activity 2. "What does this function do?" should not trigger it.
-3. **The gate.** Write a `moving_avg_fast()` by hand that is fast but wrong; for example, drop the last element. Run the skill on it. If the agent reports a speedup anyway, your script or your rules are not doing their job.
-4. **The references.** Which reference file did the agent read? Only one? Was it the right one for what the profile showed?
-5. **Your own code.** Try the skill on a slow function from your midterm project or a homework. Read the fast version line by line before you keep it.
+1. **The trigger.** Rerun your prompts from the warm-up in Activity 2, each in a new session. The skill should still be used, and "What does this function do?" should not trigger it.
+2. **The gate.** Write a `moving_avg_fast()` by hand that is fast but wrong; for example, drop the last element. Run the skill on it. If the agent reports a speedup anyway, your script or your rules are not doing their job.
+3. **The references.** Which reference file did the agent read? Only one? Was it the right one for what the profile showed?
+4. **Your own code.** Try the skill on a slow function from your midterm project or a homework. Read the fast version line by line before you keep it.
 
 # References
