@@ -231,7 +231,7 @@ A few habits that help:
 
 Most tools also let you call a skill by name: `/r-speedup` in Claude Code, `$r-speedup` in Codex. That is useful, but test the automatic trigger anyway. It is how the skill gets used on the day you forget it exists.
 
-## Activity 2 (22 minutes): write and test your own skill
+## Activity 2 (20 minutes): write and test your own skill
 
 Work on CHPC, in `~/skills-demo/lab11`, and start your agent from that folder so that it finds the skills in it.
 
@@ -318,10 +318,20 @@ usethis::use_build_ignore(c(".agents", ".claude"))
 
 4. If the agent got any of them wrong, edit the **description** (the agent has not read the body when it decides) and rerun the prompts that failed. Keep the old description so you can compare.
 
-## Activity 3 (8 minutes): swap and review
+## Activity 3 (10 minutes): share, swap, and review
 
-1. Give your skill to your neighbor. They install it and use it on their own project **without you explaining anything**. Watch where they get stuck. Everything you end up explaining out loud belongs in `SKILL.md`; add it.
-2. Ask a *different* agent or model from the one you usually use to review your skill. Paste your `SKILL.md` after this prompt:
+1. **Put your skill on GitHub.** Create a new **public** repository called `agent-skills` in your GitHub account. On its page, choose **Add file → Create new file**, type `skills/<your-skill-name>/SKILL.md` as the file name (each `/` creates a folder), paste your `SKILL.md`, and commit. If you have git set up on CHPC, you can push from there instead. Public means anyone can read it, so a skill must never contain tokens, passwords, or paths to protected data.
+2. **Share it.** Post a comment on [issue #95](https://github.com/UofUEpiBio/PHS7045-advanced-programming/issues/95) with the link to your repository and one sentence on what your skill does.
+3. **Swap.** Install your neighbor's skill from GitHub. Read it first: Part 4 explains why. On CHPC, in `~/skills-demo/lab11`:
+
+    ```{.bash}
+    git clone https://github.com/<their-username>/agent-skills ~/skills-demo/<their-username>-skills
+    mkdir -p .agents/skills   # .claude/skills for Claude Code
+    cp -r ~/skills-demo/<their-username>-skills/skills/<skill-name> .agents/skills/
+    ```
+
+    Use it on your own work **without them explaining anything**, while they watch where you get stuck. Everything they end up explaining out loud belongs in their `SKILL.md`.
+4. Ask a *different* agent or model from the one you usually use to review your skill. Paste your `SKILL.md` after this prompt:
 
     ```{.default}
     Review this agent skill (a SKILL.md file). Is the description specific
@@ -330,7 +340,7 @@ usethis::use_build_ignore(c(".agents", ".claude"))
     these instructions literally? List problems only; do not rewrite it.
     ```
 
-3. Note which suggestions you accept and which you reject, and why. Save the final version of your skill, and copy it into your final project repository if it is useful there.
+5. Note which suggestions you accept and which you reject, and why. Make the changes on GitHub (the pencil icon on your `SKILL.md`) and commit them with a message that says what you changed. The history of the file then shows how the skill improved.
 
 # Trust and limits
 
@@ -411,7 +421,7 @@ Before you leave, think of one workflow from this semester that you would *not* 
 - Write skills for workflows you repeat, and put steps that must not be skipped in code.
 - Read a skill before you install it.
 
-Keep your skill. You are welcome to use it during the final project hackathon next week.
+Your skill is on GitHub now. You are welcome to use it, or a classmate's, during the final project hackathon next week.
 
 # Bonus: extend `r-speedup` with a script and references {#bonus}
 
