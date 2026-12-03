@@ -21,21 +21,17 @@ If you finish early, try the [bonus](#bonus): extend the demo skill, `r-speedup`
 
 ### Before we start
 
-Today's hands-on work all happens on CHPC. Open a VS Code window connected to CHPC, as in [Lab 11](../11-simpi/slides.qmd), and check that either Claude Code or Codex still starts there (`module load codex`, then `codex`). Then get a fresh copy of the Lab 11 files – we will need the buggy script from your last homework again.
+You need two VS Code windows today:
 
-```{.bash}
-mkdir -p ~/skills-demo && cd ~/skills-demo
-curl -LO https://uofuepibio.github.io/PHS7045-advanced-programming/11-simpi/lab11.zip
-unzip lab11.zip
-```
+1. **On CHPC, for Activity 1.** Open a VS Code window connected to CHPC, as in [Lab 11](../11-simpi/slides.qmd), and check that either Claude Code or Codex still starts there (`module load codex`, then `codex`). Then get a fresh copy of the Lab 11 files – we will need the buggy script from your last homework again.
 
-We will time R code with `bench::mark()`, which CHPC's R module does not include. Install it once into your personal R library: run `module load R`, then `R`, and in R:
+    ```{.bash}
+    mkdir -p ~/skills-demo && cd ~/skills-demo
+    curl -LO https://uofuepibio.github.io/PHS7045-advanced-programming/11-simpi/lab11.zip
+    unzip lab11.zip
+    ```
 
-```{.r}
-install.packages("bench", repos = "https://cloud.r-project.org")
-```
-
-If R asks whether to use a personal library, answer `yes`. Then quit R with `q()`.
+2. **On your laptop, for Activities 2 and 3.** VS Code with your agent (Claude Code, Codex, or Antigravity), git that can push to your GitHub account, and the R package `bench` from week 3 (if `library(bench)` fails, run `install.packages("bench")`).
 
 If you cannot get onto CHPC today, follow Activity 1 on the projector and do it at home.
 
@@ -241,9 +237,18 @@ Most tools also let you call a skill by name: `/r-speedup` in Claude Code, `$r-s
 
 ## Activity 2 (20 minutes): write and test your own skill
 
-Work on CHPC, in `~/skills-demo/lab11`, and start your agent from that folder so that it finds the skills in it.
+From here on, work on your laptop. First, make a home for your skills:
 
-**Optional warm-up.** Install the demo skill: create `~/skills-demo/lab11/.agents/skills/r-speedup/SKILL.md` (Codex) or `~/skills-demo/lab11/.claude/skills/r-speedup/SKILL.md` (Claude Code) with the content above. Save this function in `~/skills-demo/lab11/moving_avg.R`:
+1. On GitHub, create a new **public** repository called `agent-skills`, with a README so that it is not empty. Public means anyone can read it, so a skill must never contain tokens, passwords, or paths to protected data.
+2. Clone it and open the folder in VS Code:
+
+    ```{.bash}
+    git clone https://github.com/<your-username>/agent-skills
+    ```
+
+Start your agent in this folder. It finds the skills in `.agents/skills/` (Codex, Antigravity) or `.claude/skills/` (Claude Code) inside it. To create a file in a new folder, right-click in VS Code's Explorer, choose **New File...**, and type the whole path, such as `.agents/skills/r-speedup/SKILL.md`; VS Code creates the folders.
+
+**Optional warm-up.** Install the demo skill: create `.agents/skills/r-speedup/SKILL.md` (Codex, Antigravity) or `.claude/skills/r-speedup/SKILL.md` (Claude Code) with the content above. Save this function in `moving_avg.R` in the same repository:
 
 ```{.r}
 moving_avg <- function(x, k) {
@@ -261,10 +266,10 @@ In a new session, ask *"The function in moving_avg.R takes forever on a long vec
 
 | Skill | What it does |
 |---|---|
-| `slurm-job` | Writes a Slurm script for CHPC from a short description of the job, starting from the header you used in Lab 11. Compare it with CHPC's `partition-selection` afterwards. |
+| `slurm-job` | Writes a Slurm script for CHPC from a short description of the job, starting from the header you used in Lab 11. You can write and test it on your laptop: the agent only writes the script, and you submit it on CHPC. |
 | Your own | Anything you have explained to an agent more than twice. |
 
-As always in this course, the first version is yours: write the skill **without AI**. Start from this template:
+As always in this course, the first version is yours: write the skill **without AI**. In VS Code, create `.agents/skills/<your-skill-name>/SKILL.md` (or `.claude/skills/...`) and start from this template:
 
 ```{.markdown}
 ---
@@ -305,7 +310,7 @@ Before you move on, check:
 Copy the header of `01-sapply.slurm` from [Lab 11](../11-simpi/slides.qmd) into the skill as a template, and say which lines the agent may change (job name, time, memory, cores) and which it must not (account and partition). Add a rule that it must not run `sbatch`; you submit the job yourself.
 :::
 
-**Install it and check that the agent sees it.** Put the folder in your tool's skills folder, start a new session, and ask *"Which skills can you use in this project?"* If your skill is not listed, check the folder name, the file name (exactly `SKILL.md`), and that the file starts with a `---` line. Many tools look for skills only when a session starts, so start a new session (or reload the VS Code window) after each fix.
+**Check that the agent sees it.** Start a new session in your `agent-skills` folder and ask *"Which skills can you use in this project?"* If your skill is not listed, check the folder name, the file name (exactly `SKILL.md`), and that the file starts with a `---` line. Many tools look for skills only when a session starts, so start a new session (or reload the VS Code window) after each fix.
 
 If you later keep a skill inside an R package (for example, your final project), keep the skills folder out of the built package; otherwise `R CMD check`, and with it the Action, reports a NOTE about hidden files and directories:
 
@@ -328,17 +333,23 @@ usethis::use_build_ignore(c(".agents", ".claude"))
 
 ## Activity 3 (10 minutes): share, swap, and review
 
-1. **Put your skill on GitHub.** Create a new **public** repository called `agent-skills` in your GitHub account. On its page, choose **Add file → Create new file**, type `skills/<your-skill-name>/SKILL.md` as the file name (each `/` creates a folder), paste your `SKILL.md`, and commit. If you have git set up on CHPC, you can push from there instead. Public means anyone can read it, so a skill must never contain tokens, passwords, or paths to protected data.
-2. **Share it.** Post a comment on [issue #95](https://github.com/UofUEpiBio/PHS7045-advanced-programming/issues/95) with the link to your repository and one sentence on what your skill does.
-3. **Swap.** Install your neighbor's skill from GitHub. Read it first: Part 4 explains why. On CHPC, in `~/skills-demo/lab11`:
+1. **Push your skill.** In your `agent-skills` folder:
 
     ```{.bash}
-    git clone https://github.com/<their-username>/agent-skills ~/skills-demo/<their-username>-skills
-    mkdir -p .agents/skills   # .claude/skills for Claude Code
-    cp -r ~/skills-demo/<their-username>-skills/skills/<skill-name> .agents/skills/
+    git add .
+    git commit -m "Added <your-skill-name> skill"
+    git push
     ```
 
-    Use it on your own work **without them explaining anything**, while they watch where you get stuck. Everything they end up explaining out loud belongs in their `SKILL.md`.
+2. **Share it.** Post a comment on [issue #95](https://github.com/UofUEpiBio/PHS7045-advanced-programming/issues/95) with the link to your repository and one sentence on what your skill does.
+3. **Swap.** Clone your neighbor's repository next to yours, and read their `SKILL.md` before you use it (Part 4 explains why):
+
+    ```{.bash}
+    cd ..
+    git clone https://github.com/<their-username>/agent-skills <their-username>-skills
+    ```
+
+    Start your agent in their folder. If they use a different tool from you, copy their skill folder from `.agents/skills/` to `.claude/skills/`, or the other way round. Try the skill on a task it was written for **without them explaining anything**, while they watch where you get stuck. Everything they end up explaining out loud belongs in their `SKILL.md`.
 4. Ask a *different* agent or model from the one you usually use to review your skill. Paste your `SKILL.md` after this prompt:
 
     ```{.default}
@@ -348,7 +359,7 @@ usethis::use_build_ignore(c(".agents", ".claude"))
     these instructions literally? List problems only; do not rewrite it.
     ```
 
-5. Note which suggestions you accept and which you reject, and why. Make the changes on GitHub (the pencil icon on your `SKILL.md`) and commit them with a message that says what you changed. The history of the file then shows how the skill improved.
+5. Note which suggestions you accept and which you reject, and why. Make the changes in VS Code, then commit and push them with a message that says what you changed. The history of the file then shows how the skill improved.
 
 # Trust and limits
 
