@@ -29,6 +29,14 @@ curl -LO https://uofuepibio.github.io/PHS7045-advanced-programming/11-simpi/lab1
 unzip lab11.zip
 ```
 
+We will time R code with `bench::mark()`, which CHPC's R module does not include. Install it once into your personal R library: run `module load R`, then `R`, and in R:
+
+```{.r}
+install.packages("bench", repos = "https://cloud.r-project.org")
+```
+
+If R asks whether to use a personal library, answer `yes`. Then quit R with `q()`.
+
 If you cannot get onto CHPC today, follow Activity 1 on the projector and do it at home.
 
 # What is a skill?
