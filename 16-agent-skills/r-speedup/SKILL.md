@@ -31,6 +31,7 @@ Use this skill for one R function at a time. A faster version only counts if it 
 ## Rules
 
 - Never edit the original function.
+- Do not install R packages. If one is missing, use the fallback in the steps or ask me.
 - If the results differ, report that and stop. Never report a speedup for a version that gives a different result.
 - In parallel code, use the number of cores the job was given (`Sys.getenv("SLURM_CPUS_PER_TASK")` in a Slurm job), never `parallel::detectCores()`.
 - Keep timing runs short (under a minute). If a realistic run takes longer, write a Slurm script for it and let me submit it.
