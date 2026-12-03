@@ -240,9 +240,9 @@ R functions and slides due before class</td>
 <tr>
 <td style="text-align: right;">15</td>
 <td style="text-align: left;">12/3/26</td>
-<td style="text-align: left;">Off</td>
-<td style="text-align: left;">TBD (maybe something about agents orchestration or whatnot)</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">Lecture and Lab</td>
+<td style="text-align: left;">Bonus Track 3: Agent Skills</td>
+<td style="text-align: left;"><a href="https://UofUEpiBio.github.io/PHS7045-advanced-programming/16-agent-skills/slides.html" target="_blank" rel="noopener">slides</a> (<a href="https://github.com/UofUEpiBio/PHS7045-advanced-programming/blob/main/16-agent-skills/slides.qmd" target="_blank" rel="noopener">source</a>)</td>
 </tr>
 <tr>
 <td style="text-align: right;">16</td>
