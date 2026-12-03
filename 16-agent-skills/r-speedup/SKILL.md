@@ -19,7 +19,7 @@ Use this skill for one R function at a time. A faster version only counts if it 
 5. Check the result, then time it, in one R script:
     - Call both functions on the same input. If the function uses random numbers, set the same seed before each call.
     - Compare with `isTRUE(all.equal(original, fast))`. If this is not `TRUE`, print the difference and stop.
-    - Only if the results match, time both with `microbenchmark`. If it is not installed, use `system.time()` over repeated calls instead, and say so.
+    - Only if the results match, time both with `bench::mark()`. If `bench` is not installed, use `system.time()` over repeated calls instead, and say so.
 
 ## Report
 

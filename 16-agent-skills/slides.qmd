@@ -217,7 +217,7 @@ A skill that never gets used is usually a description problem, not an instructio
 | Weak description | What is wrong | Better |
 |---|---|---|
 | `Helps with R code.` | No "when." It matches almost any request about R, and none of them clearly. | `Speeds up a slow R function ... Use when the user says their R code is slow or takes forever ...` |
-| `Uses microbenchmark.` | Names the tool, not the words people type. Nobody asks "please use `microbenchmark`"; they say "this takes forever." | List the situations and phrases: "slow," "takes forever," "make it faster," "profile this." |
+| `Uses bench::mark().` | Names the tool, not the words people type. Nobody asks "please use `bench::mark()`"; they say "this takes forever." | List the situations and phrases: "slow," "takes forever," "make it faster," "profile this." |
 | `Use for speed and parallel computing and Slurm jobs and cluster resources.` | Too broad. It will compete with every other skill you write, including CHPC's. | One task per skill. Split it into `r-speedup` and `slurm-job`. |
 
 A few habits that help:
@@ -448,7 +448,7 @@ r-speedup/
 |---|---|
 | **Input** | The original function, the fast function, and the input to call them with. You decide how they are passed (file paths, an `.rds` file, or arguments to `Rscript`). |
 | **Check first** | Call both functions on the same input and compare the results. If they differ, print the difference and stop. No timing is reported in that case. |
-| **Then time** | Only if the results match: time both with `microbenchmark` and print the median times and the speedup. |
+| **Then time** | Only if the results match: time both with `bench::mark()` and print the median times and the speedup. |
 | **Exit status** | End with a non-zero exit status when the results differ, so the agent cannot read a failure as a success. |
 | **Randomness** | If the function uses random numbers, both versions must be called with the same seed. |
 
