@@ -13,12 +13,12 @@ The final submission (R package) is due by the end of Friday, December 18th.
 
 ## Task
 
-Expand upon midterm project with a new component and create an R package. The new component will be agreed upon on by Thursday November 21.
+Expand upon midterm project with a new component and create an R package.
 
 ## Deliverables
 
 * An extension of the midterm project and package creation (70% of grade).
-* An oral presentation of no more than seven minutes (30% of grade).
+* An oral presentation of no more than 15 minutes (30% of grade).
 
 ## Requirements
 
@@ -26,7 +26,7 @@ Grading will be based on the following:
 
 The presentation:
 
-- [ ] The time allocation will be 7 minutes (5/100 points of penalty per extra minute).
+- [ ] The time allocation will be 15 minutes.
 
 - [ ] Presentation should be clear.
 
